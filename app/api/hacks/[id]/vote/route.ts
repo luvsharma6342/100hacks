@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 
@@ -37,7 +36,7 @@ export async function POST(
     }
 
     // Execute in transaction to ensure consistency
-    const result = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+    const result = await prisma.$transaction(async (tx: any) => {
       // Find existing vote
       const existingVote = await tx.vote.findUnique({
         where: {

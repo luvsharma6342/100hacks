@@ -39,7 +39,7 @@ export async function POST(req: Request) {
     }
 
     // Success transaction: Update Order and User's Plan
-    await prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx: any) => {
       await tx.order.update({
         where: { razorpayId: razorpay_order_id },
         data: { status: "SUCCESS" }

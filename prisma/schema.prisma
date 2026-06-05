@@ -22,15 +22,17 @@ enum VoteType {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String?
-  password  String // Hashed password
-  plan      Plan     @default(FREE)
-  createdAt DateTime @default(now())
-  posts     Post[]
-  votes     Vote[]
-  orders    Order[]
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  password      String // Hashed password
+  plan          Plan      @default(FREE)
+  createdAt     DateTime  @default(now())
+  posts         Post[]
+  votes         Vote[]
+  orders        Order[]
+  emailVerified Boolean   @default(false)
+  verifiedAt    DateTime?
 }
 
 model Post {

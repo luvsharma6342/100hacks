@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { useSession, signIn } from "next-auth/react";
 import Link from "next/link";
 
 export default function SignupPage() {
@@ -181,6 +181,31 @@ export default function SignupPage() {
               </button>
             </div>
           </form>
+
+          <div className="relative my-6">
+            <div className="absolute inset-0 flex items-center" aria-hidden="true">
+              <div className="w-full border-t border-zinc-800"></div>
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-[#18181b] px-2 text-zinc-500 font-medium">Or continue with</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => signIn("google", { callbackUrl: "/" })}
+            className="flex items-center justify-center gap-3 w-full rounded-xl border border-zinc-800 bg-zinc-950/40 hover:bg-zinc-900/60 px-4 py-3 text-sm font-semibold text-zinc-200 hover:text-white transition-all cursor-pointer transform active:scale-95 duration-200"
+          >
+            <svg className="h-5 w-5" viewBox="0 0 24 24" width="24" height="24" xmlns="http://www.w3.org/2000/svg">
+              <g transform="matrix(1, 0, 0, 1, 0, 0)">
+                <path d="M21.35,11.1H12v2.7h5.38c-0.24,1.28 -0.96,2.37 -2.04,3.1v2.58h3.3c1.93,-1.78 3.04,-4.4 3.04,-7.42c0,-0.34 -0.03,-0.66 -0.08,-0.96Z" fill="#4285F4" />
+                <path d="M12,20.7c2.35,0 4.32,-0.78 5.76,-2.12l-3.3,-2.58c-0.91,0.61 -2.08,0.97 -3.33,0.97c-2.56,0 -4.73,-1.73 -5.5,-4.06H2.21v2.66c1.44,2.87 4.41,4.82 7.89,4.82Z" fill="#34A853" />
+                <path d="M6.5,12.91c-0.2,-0.61 -0.31,-1.25 -0.31,-1.91c0,-0.66 0.11,-1.3 0.31,-1.91V6.43H2.21c-0.8,1.6 -1.26,3.4 -1.26,5.3c0,1.9 0.46,3.7 1.26,5.3l4.29,-3.12Z" fill="#FBBC05" />
+                <path d="M12,7.29c1.28,0 2.43,0.44 3.33,1.3l2.5,-2.5C16.32,4.82 14.35,4.03 12,4.03c-3.48,0 -6.45,1.95 -7.89,4.82l4.29,3.12c0.77,-2.33 2.94,-4.06 5.5,-4.06Z" fill="#EA4335" />
+              </g>
+            </svg>
+            <span>Google</span>
+          </button>
         </div>
       </div>
     </div>

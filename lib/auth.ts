@@ -1,5 +1,6 @@
 import { NextAuthOptions, getServerSession } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
+import GoogleProvider from "next-auth/providers/google";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { DefaultSession } from "next-auth";
@@ -21,6 +22,10 @@ declare module "next-auth" {
 
 export const authOptions: NextAuthOptions = {
   providers: [
+    GoogleProvider({
+      clientId: process.env.GOOGLE_CLIENT_ID || "",
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
+    }),
     CredentialsProvider({
       name: "Credentials",
       credentials: {
@@ -58,8 +63,26 @@ export const authOptions: NextAuthOptions = {
     strategy: "jwt"
   },
   callbacks: {
-    async jwt({ token, user }) {
-      if (user) {
+    async jwt({ token, user, account }) {
+      if (account?.provider === "google" && token.email) {
+        let dbUser = await prisma.user.findUnique({
+          where: { email: token.email }
+        });
+
+        if (!dbUser) {
+          dbUser = await prisma.user.create({
+            data: {
+              email: token.email,
+              name: token.name || "Google User",
+              password: "", // Empty password placeholder for Google users
+              plan: "FREE",
+            }
+          });
+        }
+
+        token.id = dbUser.id;
+        token.plan = dbUser.plan;
+      } else if (user) {
         token.id = user.id;
         token.plan = user.plan;
       }

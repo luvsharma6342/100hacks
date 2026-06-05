@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useSession, signOut } from "next-auth/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -38,7 +38,7 @@ export default function LandingPage() {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch(`/api/hacks?category=${category}?myHacks=false`);
+      const res = await fetch(`/api/hacks?category=${category}&myHacks=false`);
       if (res.ok) {
         const data = await res.json();
         setHacks(data);

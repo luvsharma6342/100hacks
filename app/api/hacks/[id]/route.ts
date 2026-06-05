@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { cache } from "@/lib/redis";
 
 export async function GET(
   req: Request,
@@ -9,6 +10,13 @@ export async function GET(
   try {
     const { id } = await params;
     const session = await getSession();
+
+    // Cache check
+    const cacheKey = `hacks:detail:${id}:user:${session?.user?.id || "anon"}`;
+    const cachedData = await cache.get(cacheKey);
+    if (cachedData) {
+      return NextResponse.json(JSON.parse(cachedData));
+    }
 
     const post = await prisma.post.findUnique({
       where: { id },
@@ -30,6 +38,9 @@ export async function GET(
     if (!post) {
       return NextResponse.json({ error: "Hack not found" }, { status: 404 });
     }
+
+    // Save to cache (TTL = 300s)
+    await cache.set(cacheKey, JSON.stringify(post), 300);
 
     return NextResponse.json(post);
   } catch (error) {
@@ -69,6 +80,10 @@ export async function DELETE(
     await prisma.post.delete({
       where: { id }
     });
+
+    // Invalidate cached feeds and details
+    await cache.invalidatePattern("hacks:feed:*");
+    await cache.invalidatePattern(`hacks:detail:${id}:*`);
 
     return NextResponse.json({ message: "Hack deleted successfully" });
   } catch (error) {

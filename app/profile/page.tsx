@@ -4,6 +4,8 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import Link from "next/link";
+import ConfirmDialog from "@/components/ConfirmDialog";
+import { useToast } from "@/components/Toast";
 
 interface Hack {
   id: string;
@@ -16,11 +18,14 @@ interface Hack {
 export default function ProfilePage() {
   const router = useRouter();
   const { data: session, status, update } = useSession();
+  const { showToast } = useToast();
 
   const [hacks, setHacks] = useState<Hack[]>([]);
   const [loadingHacks, setLoadingHacks] = useState(true);
   const [error, setError] = useState("");
   const [paymentLoading, setPaymentLoading] = useState(false);
+  const [deleteHackId, setDeleteHackId] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // Auth protection
   useEffect(() => {
@@ -53,24 +58,31 @@ export default function ProfilePage() {
     }
   }, [status]);
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this hack?")) {
-      return;
-    }
+  const handleDelete = (id: string) => {
+    setDeleteHackId(id);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteHackId) return;
+    setIsDeleting(true);
 
     try {
-      const res = await fetch(`/api/hacks/${id}`, {
+      const res = await fetch(`/api/hacks/${deleteHackId}`, {
         method: "DELETE",
       });
 
       if (res.ok) {
-        setHacks(hacks.filter((hack) => hack.id !== id));
+        setHacks(hacks.filter((hack) => hack.id !== deleteHackId));
+        showToast("Hack deleted successfully");
       } else {
-        alert("Failed to delete the hack.");
+        showToast("Failed to delete the hack.", "error");
       }
     } catch (err) {
       console.error(err);
-      alert("An error occurred while deleting.");
+      showToast("An error occurred while deleting.", "error");
+    } finally {
+      setIsDeleting(false);
+      setDeleteHackId(null);
     }
   };
 
@@ -222,7 +234,7 @@ export default function ProfilePage() {
             </Link>
             <button
               onClick={() => signOut({ callbackUrl: "/" })}
-              className="rounded-full border border-zinc-800 bg-zinc-900/50 px-4 py-2 text-sm font-medium hover:bg-zinc-800 transition-all"
+              className="rounded-full border border-zinc-800 bg-zinc-900/50 px-4 py-2 text-sm font-medium hover:bg-zinc-800 transition-all cursor-pointer"
             >
               Sign Out
             </button>
@@ -232,7 +244,7 @@ export default function ProfilePage() {
 
       {/* Profile Container */}
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-12 z-10 grid grid-cols-1 md:grid-cols-3 gap-8">
-        
+
         {/* User Card */}
         <div className="md:col-span-1 space-y-6">
           <div className="bg-zinc-900/40 backdrop-blur-xl border border-zinc-800/80 rounded-2xl p-6 shadow-xl">
@@ -279,7 +291,7 @@ export default function ProfilePage() {
                 >
                   {paymentLoading ? "Initializing..." : "Upgrade Now (₹100)"}
                 </button>
-                
+
                 {/* Developer bypass helper */}
                 <button
                   onClick={handleBypassUpgrade}
@@ -367,6 +379,17 @@ export default function ProfilePage() {
           </div>
         </div>
       </main>
+
+      <ConfirmDialog
+        isOpen={deleteHackId !== null}
+        title="Delete Hack"
+        message="Are you sure you want to delete"
+        confirmText="Yes"
+        cancelText="No"
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteHackId(null)}
+        isLoading={isDeleting}
+      />
     </div>
   );
 }

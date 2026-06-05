@@ -4,6 +4,8 @@ import React, { useState, useEffect, use } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
+import ConfirmDialog from "@/components/ConfirmDialog";
+import { useToast } from "@/components/Toast";
 
 interface Hack {
   id: string;
@@ -30,12 +32,15 @@ export default function HackDetailsPage({
   const { id } = use(params);
   const router = useRouter();
   const { data: session } = useSession();
+  const { showToast } = useToast();
 
   const [hack, setHack] = useState<Hack | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [userVote, setUserVote] = useState<"UPVOTE" | "DOWNVOTE" | null>(null);
   const [voteScore, setVoteScore] = useState(0);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const fetchHackDetails = async () => {
     try {
@@ -91,25 +96,29 @@ export default function HackDetailsPage({
     }
   };
 
-  const handleDelete = async () => {
-    if (!confirm("Are you sure you want to delete this hack?")) {
-      return;
-    }
+  const handleDelete = () => {
+    setShowDeleteConfirm(true);
+  };
 
+  const handleConfirmDelete = async () => {
+    setIsDeleting(true);
     try {
       const res = await fetch(`/api/hacks/${id}`, {
         method: "DELETE",
       });
 
       if (res.ok) {
-        alert("Hack deleted successfully.");
+        showToast("Hack deleted successfully");
         router.push("/profile");
       } else {
-        alert("Failed to delete.");
+        showToast("Failed to delete.", "error");
       }
     } catch (err) {
       console.error(err);
-      alert("An error occurred while deleting.");
+      showToast("An error occurred while deleting.", "error");
+    } finally {
+      setIsDeleting(false);
+      setShowDeleteConfirm(false);
     }
   };
 
@@ -275,6 +284,17 @@ export default function HackDetailsPage({
           </div>
         </article>
       </main>
+
+      <ConfirmDialog
+        isOpen={showDeleteConfirm}
+        title="Delete Hack"
+        message="Are you sure you want to delete"
+        confirmText="Yes"
+        cancelText="No"
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setShowDeleteConfirm(false)}
+        isLoading={isDeleting}
+      />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { cache } from "@/lib/redis";
 
 export async function POST(
   req: Request,
@@ -99,6 +100,10 @@ export async function POST(
         type: action === "DELETED" ? null : type
       };
     });
+
+    // Invalidate cached feeds and details for this post
+    await cache.invalidatePattern("hacks:feed:*");
+    await cache.invalidatePattern(`hacks:detail:${postId}:*`);
 
     return NextResponse.json(result);
   } catch (error) {

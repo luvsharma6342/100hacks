@@ -40,7 +40,14 @@ export default function LoginPage() {
             });
 
             if (res?.error) {
-                setError("Invalid email or password.");
+                switch (res.error) {
+                    case "EMAIL_NOT_VERIFIED":
+                        setError("Please verify your email.");
+                        break;
+
+                    default:
+                        setError("Invalid email or password.");
+                }
             } else {
                 const callbackUrl = searchParams.get("callbackUrl") || "/";
                 router.push(callbackUrl);

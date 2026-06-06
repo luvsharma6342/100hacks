@@ -35,7 +35,7 @@ export async function GET(req: Request) {
         });
 
         return NextResponse.redirect(
-            `${process.env.NEXT_PUBLIC_APP_URL}/verify-email/success`
+            `${process.env.NEXT_PUBLIC_APP_URL}/verify-email/`
         );
     } catch {
         return NextResponse.redirect(

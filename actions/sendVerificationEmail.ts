@@ -8,7 +8,7 @@ export async function sendVerificationEmail(
   token: string
 ) {
   const verifyUrl =
-    `${process.env.NEXT_PUBLIC_APP_URL}/api/verify-email?token=${token}`;
+    `${process.env.NEXT_PUBLIC_APP_URL}/verify-email?token=${token}`;
   console.log("This is verify URL", verifyUrl);
 
   const response = await resend.emails.send({

@@ -52,9 +52,9 @@ export default function SignupPage() {
       if (!res.ok) {
         setError(data.error || "Something went wrong. Please try again.");
       } else {
-        setSuccess("Account created successfully! Redirecting to login...");
+        setSuccess("Account created successfully! Redirecting to verification...");
         setTimeout(() => {
-          router.push("/login?signupSuccess=true");
+          router.push("/verify");
         }, 1500);
       }
     } catch (err) {

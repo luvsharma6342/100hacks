@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
+import { generateVerificationToken } from "@/actions/generateVerificationToken";
+import { sendVerificationEmail } from "@/actions/sendVerificationEmail";
 
 export async function POST(req: Request) {
   try {
@@ -19,6 +21,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "User already exists" }, { status: 409 });
     }
 
+
     // Hash the password with bcrypt
     const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -31,6 +34,18 @@ export async function POST(req: Request) {
         plan: "FREE"
       }
     });
+
+    // Generate verification token
+    const token = generateVerificationToken(user.id);
+    console.log("The token is ", token);
+
+    // Send verification email
+    console.log("Sending verification email");
+
+    await sendVerificationEmail(
+      user.email,
+      token
+    );
 
     return NextResponse.json({
       message: "User registered successfully",
